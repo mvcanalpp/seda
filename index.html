@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Aşk Labirenti 10 Bölüm 💘</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;background:#07020d;color:#fff;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+body{position:fixed;inset:0}
+.app{
+  position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:14px;background:
+    radial-gradient(circle at 18% 12%,rgba(255,69,164,.36),transparent 32%),
+    radial-gradient(circle at 86% 80%,rgba(105,122,255,.30),transparent 36%),
+    linear-gradient(145deg,#07020d,#16051d 55%,#05020a);
+  overflow:hidden;
+}
+.wrap{
+  position:relative;z-index:2;width:min(95vw,440px);
+  border-radius:32px;padding:15px 14px 18px;
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  border:1px solid rgba(255,255,255,.2);
+  box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 45px rgba(255,79,186,.18);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+}
+.top{text-align:center;margin-bottom:10px}
+.title{font-size:25px;font-weight:900;text-shadow:0 0 18px rgba(255,79,186,.75)}
+.info{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{
+  font-size:12px;color:rgba(255,255,255,.86);padding:7px 10px;border-radius:999px;
+  background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14)
+}
+.maze{
+  position:relative;width:100%;aspect-ratio:1/1;border-radius:22px;overflow:hidden;
+  background:#090612;border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 0 30px rgba(255,255,255,.08);
+  touch-action:none;
+}
+.cell{position:absolute;border-radius:5px}
+.wall{
+  background:linear-gradient(135deg,#ff4fba,#8b6dff);
+  box-shadow:0 0 10px rgba(255,79,186,.46),inset 0 0 8px rgba(255,255,255,.18);
+}
+.path{background:rgba(255,255,255,.028)}
+.exit{
+  position:absolute;display:grid;place-items:center;border-radius:12px;
+  background:radial-gradient(circle,#ffd166,#ff6fb8);
+  box-shadow:0 0 24px rgba(255,209,102,.72);
+  font-size:20px;animation:pulse 1.15s ease-in-out infinite;
+}
+@keyframes pulse{50%{transform:scale(1.06);filter:brightness(1.2)}}
+.heart{
+  position:absolute;display:grid;place-items:center;border-radius:50%;
+  font-size:22px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 0 24px rgba(255,79,186,.75);
+  transition:left .07s linear,top .07s linear,transform .12s ease;
+  z-index:5;
+}
+.heart.bump{transform:scale(.83)}
+.controls{
+  display:grid;grid-template-columns:66px 66px 66px;gap:8px;justify-content:center;margin-top:12px;
+}
+.btn{
+  height:46px;border:0;border-radius:15px;color:white;font-size:22px;font-weight:900;
+  background:linear-gradient(135deg,rgba(255,79,186,.78),rgba(116,131,255,.72));
+  box-shadow:0 10px 24px rgba(0,0,0,.25),0 0 18px rgba(255,79,186,.22);
+}
+.btn:active{transform:scale(.96)}
+.empty{visibility:hidden}
+.note{text-align:center;font-size:11px;color:rgba(255,255,255,.62);margin-top:9px}
+.overlay{
+  position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;text-align:center;
+  padding:24px;background:rgba(3,1,8,.90);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.overlay.show{display:flex;animation:fade .35s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.card{
+  width:min(88vw,390px);border-radius:30px;padding:28px 22px;
+  background:linear-gradient(150deg,rgba(255,255,255,.18),rgba(255,255,255,.07));
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:0 0 55px rgba(255,79,186,.28);
+}
+.card h1{margin:0;font-size:31px;line-height:1.15;text-shadow:0 0 20px rgba(255,79,186,.8)}
+.card p{font-size:18px;line-height:1.38;color:rgba(255,255,255,.88);white-space:pre-line}
+.action{
+  margin-top:12px;border:0;border-radius:999px;padding:12px 18px;color:#fff;font-weight:900;
+  background:linear-gradient(90deg,#ff4fba,#ffd166,#75c9ff);
+}
+.small{font-size:13px;color:rgba(255,255,255,.68);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="wrap">
+    <div class="top">
+      <div class="title">Aşk Labirenti 💘</div>
+      <div class="info">
+        <div class="badge" id="levelBadge">Bölüm 1 / 10</div>
+        <div class="badge" id="moveBadge">Hamle: 0</div>
+      </div>
+    </div>
+
+    <div class="maze" id="maze"></div>
+
+    <div class="controls">
+      <div class="empty"></div><button class="btn" data-move="0,-1">↑</button><div class="empty"></div>
+      <button class="btn" data-move="-1,0">←</button><button class="btn" data-move="0,1">↓</button><button class="btn" data-move="1,0">→</button>
+    </div>
+    <div class="note">Parmağınla kaydırabilir veya butonlarla oynayabilirsin.</div>
+  </main>
+
+  <section class="overlay" id="levelDone">
+    <div class="card">
+      <h1 id="doneTitle">Bölüm geçildi ❤️</h1>
+      <p id="doneText">Kalbin doğru yolda...</p>
+      <button class="action" id="nextLevel">Sonraki Bölüm</button>
+    </div>
+  </section>
+
+  <section class="overlay" id="final">
+    <div class="card">
+      <h1>Oyunu Kazandın ❤️</h1>
+      <p>Belki bazen kalplerin kavuşması zordur…
+
+Bazen yollar karışır,
+bazen mesafeler girer,
+bazen insan yorulur.
+
+Ama bazı insanlar vardır…
+Ne olursa olsun
+kalbin hep onlara çıkar.
+
+Benim kalbim de
+her seferinde sana çıkıyor ❤️
+
+İyi ki varsın.
+İyi ki hayatımdasın.
+Seni çok seviyorum.</p>
+      <button class="action" id="restart">Baştan oyna 💘</button>
+      <div class="small" id="finalMoves"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const levels = [
+[
+"S0001",
+"11101",
+"10001",
+"10111",
+"1000E"
+],
+[
+"S00001",
+"111101",
+"100001",
+"101111",
+"100001",
+"11110E"
+],
+[
+"S000001",
+"1111101",
+"1000001",
+"1011111",
+"1010001",
+"1010111",
+"100000E"
+],
+[
+"S0000001",
+"11111101",
+"10000001",
+"10111111",
+"10100001",
+"10101101",
+"1000100E",
+"11111110"
+],
+[
+"S00010001",
+"111010101",
+"100010101",
+"101110101",
+"100000101",
+"101111101",
+"101000001",
+"101011111",
+"10000000E"
+],
+[
+"S000000001",
+"1111111011",
+"1000000011",
+"1011111111",
+"1010000001",
+"1010111101",
+"1010000101",
+"1011110101",
+"100000010E",
+"1111111110"
+],
+[
+"S0001000001",
+"11101011101",
+"10001010001",
+"10111010111",
+"10000010001",
+"10111111101",
+"10100000001",
+"10101111111",
+"1010000000E",
+"10111111110",
+"10000000000"
+],
+[
+"S00000100001",
+"111101011101",
+"100001000001",
+"101111111101",
+"100000000101",
+"111111110101",
+"100000010101",
+"101111010101",
+"101000010101",
+"101011110101",
+"10000000000E",
+"111111111110"
+],
+[
+"S000010000001",
+"1110101111101",
+"1000101000001",
+"1011101011111",
+"1000001000001",
+"1011111111101",
+"1010000000101",
+"1010111110101",
+"1010000010101",
+"1011111010101",
+"1000001010001",
+"1111101011111",
+"100000000000E"
+],
+[
+"S0000001000001",
+"11111101011101",
+"10000101010001",
+"10110101010111",
+"10110100010001",
+"10110111111101",
+"10010000000101",
+"10111111110101",
+"10100000010101",
+"10101111010101",
+"10100001010001",
+"10111101011111",
+"1000000100000E",
+"11111111111110"
+]
+];
+
+const messages = [
+"Harika başladın, kalbim biraz daha yaklaştı.",
+"İkinci bölüm de tamam. Gülüşün kadar güzel gidiyorsun.",
+"Kalbin yolu zor olsa da sen buluyorsun.",
+"Biraz zorlaştı ama sen yine başardın.",
+"Yarı yoldayız. Kalbim sana daha da yakın.",
+"Bu kadar uğraşmana değdi mi? Çünkü ben sana değerim.",
+"Az kaldı, kalbimin kapısı açılıyor.",
+"Sen geldikçe bütün yollar güzelleşiyor.",
+"Son bir adım kaldı. Hazır mısın?",
+"İşte bu! Kalbimin çıkışı hep sana çıkıyor."
+];
+
+const mazeEl = document.getElementById("maze");
+const levelBadge = document.getElementById("levelBadge");
+const moveBadge = document.getElementById("moveBadge");
+const levelDone = document.getElementById("levelDone");
+const doneTitle = document.getElementById("doneTitle");
+const doneText = document.getElementById("doneText");
+const nextLevelBtn = document.getElementById("nextLevel");
+const finalEl = document.getElementById("final");
+const restartBtn = document.getElementById("restart");
+const finalMoves = document.getElementById("finalMoves");
+
+let levelIndex = 0;
+let pos = {x:0,y:0};
+let cell = 20;
+let heartEl;
+let moves = 0;
+let totalMoves = 0;
+
+function currentGrid(){ return levels[levelIndex]; }
+
+function build(){
+  mazeEl.innerHTML = "";
+  moves = 0;
+  updateBadges();
+
+  const grid = currentGrid();
+  const n = grid.length;
+  const size = mazeEl.clientWidth;
+  cell = size / n;
+
+  for(let y=0;y<n;y++){
+    for(let x=0;x<grid[y].length;x++){
+      const ch = grid[y][x];
+      if(ch === "S") pos = {x,y};
+
+      const div = document.createElement("div");
+      div.className = "cell " + (ch === "1" ? "wall" : "path");
+      div.style.left = (x*cell) + "px";
+      div.style.top = (y*cell) + "px";
+      div.style.width = cell + "px";
+      div.style.height = cell + "px";
+      mazeEl.appendChild(div);
+
+      if(ch === "E"){
+        const exit = document.createElement("div");
+        exit.className = "exit";
+        exit.textContent = "💖";
+        exit.style.left = (x*cell + cell*.12) + "px";
+        exit.style.top = (y*cell + cell*.12) + "px";
+        exit.style.width = (cell*.76) + "px";
+        exit.style.height = (cell*.76) + "px";
+        mazeEl.appendChild(exit);
+      }
+    }
+  }
+
+  heartEl = document.createElement("div");
+  heartEl.className = "heart";
+  heartEl.textContent = "❤️";
+  heartEl.style.width = (cell*.72) + "px";
+  heartEl.style.height = (cell*.72) + "px";
+  heartEl.style.fontSize = Math.max(15, cell*.42) + "px";
+  mazeEl.appendChild(heartEl);
+  placeHeart();
+}
+
+function updateBadges(){
+  levelBadge.textContent = "Bölüm " + (levelIndex+1) + " / 10";
+  moveBadge.textContent = "Hamle: " + moves;
+}
+
+function placeHeart(){
+  heartEl.style.left = (pos.x*cell + cell*.14) + "px";
+  heartEl.style.top = (pos.y*cell + cell*.14) + "px";
+}
+
+function canMove(x,y){
+  const grid = currentGrid();
+  if(y<0 || y>=grid.length || x<0 || x>=grid[y].length) return false;
+  return grid[y][x] !== "1";
+}
+
+function move(dx,dy){
+  const nx = pos.x + dx;
+  const ny = pos.y + dy;
+
+  if(canMove(nx,ny)){
+    pos = {x:nx,y:ny};
+    moves++;
+    totalMoves++;
+    updateBadges();
+    placeHeart();
+
+    if(currentGrid()[ny][nx] === "E"){
+      setTimeout(finishLevel, 220);
+    }
+  } else {
+    heartEl.classList.add("bump");
+    setTimeout(()=>heartEl.classList.remove("bump"), 130);
+  }
+}
+
+function finishLevel(){
+  if(levelIndex === levels.length - 1){
+    finalMoves.textContent = "Toplam hamle: " + totalMoves;
+    finalEl.classList.add("show");
+    return;
+  }
+
+  doneTitle.textContent = "Bölüm " + (levelIndex+1) + " geçildi ❤️";
+  doneText.textContent = messages[levelIndex];
+  levelDone.classList.add("show");
+}
+
+nextLevelBtn.addEventListener("click",()=>{
+  levelDone.classList.remove("show");
+  levelIndex++;
+  build();
+});
+
+restartBtn.addEventListener("click",()=>{
+  finalEl.classList.remove("show");
+  levelIndex = 0;
+  totalMoves = 0;
+  build();
+});
+
+document.querySelectorAll(".btn").forEach(btn=>{
+  btn.addEventListener("click", e=>{
+    e.preventDefault();
+    const [dx,dy] = btn.dataset.move.split(",").map(Number);
+    move(dx,dy);
+  });
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="ArrowUp") move(0,-1);
+  if(e.key==="ArrowDown") move(0,1);
+  if(e.key==="ArrowLeft") move(-1,0);
+  if(e.key==="ArrowRight") move(1,0);
+});
+
+let startTouch = null;
+mazeEl.addEventListener("touchstart", e=>{
+  const t = e.touches[0];
+  startTouch = {x:t.clientX,y:t.clientY};
+},{passive:false});
+
+mazeEl.addEventListener("touchend", e=>{
+  e.preventDefault();
+  if(!startTouch) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - startTouch.x;
+  const dy = t.clientY - startTouch.y;
+  if(Math.abs(dx)<16 && Math.abs(dy)<16) return;
+  if(Math.abs(dx)>Math.abs(dy)) move(dx>0?1:-1,0);
+  else move(0,dy>0?1:-1);
+  startTouch = null;
+},{passive:false});
+
+window.addEventListener("resize", build);
+build();
+</script>
+</body>
+</html>
